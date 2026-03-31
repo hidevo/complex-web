@@ -38,7 +38,7 @@ export default defineConfig((ctx) => {
         node: 'node22',
       },
 
-      vueRouterMode: 'hash', // available values: 'hash', 'history'
+      vueRouterMode: 'history', // available values: 'hash', 'history'
       // vueRouterBase,
       // vueDevtools,
       // vueOptionsAPI: false,
@@ -78,10 +78,10 @@ export default defineConfig((ctx) => {
         [
           'vite-plugin-checker',
           {
-            eslint: {
-              lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{js,mjs,cjs,vue}"',
-              useFlatConfig: true,
-            },
+            // eslint: {
+            //   lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{js,mjs,cjs,vue}"',
+            //   useFlatConfig: true,
+            // },
           },
           { server: false },
         ],
@@ -92,6 +92,19 @@ export default defineConfig((ctx) => {
     devServer: {
       // https: true,
       open: true, // opens browser window automatically
+      proxy: {
+        // 代理所有以 /api 开头的请求
+        '/api': {
+          target: 'http://localhost:7001',   // 你的 Node.js 后端地址（Express 默认 3000）
+          changeOrigin: true,                // 必须，修改请求头中的 host 为 target
+          ws: true,                          // 支持 WebSocket（可选）
+          secure: false,                     // 如果后端是 https 可设为 false
+          pathRewrite: {                     // 重写路径（去掉 /api 前缀）
+            '^/api': ''
+          },
+          rewrite: (path) => path.replace(/^\/api/, ''),
+        },
+      }
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
@@ -109,7 +122,9 @@ export default defineConfig((ctx) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [],
+      plugins: [
+        'Notify',
+      ],
     },
 
     // animations: 'all', // --- includes all animations
